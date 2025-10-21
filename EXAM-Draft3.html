@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Tuguegarao City Science High School — Exam SPA (Segmented)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--primary:#2b5069;--primary-600:#244656;--bg1:#eef6fb;--bg2:#f4f8fb;--glass:rgba(255,255,255,0.85);--radius:26px;--muted:#6b7980}
+  *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;}
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:#102027}
+  .wrap{max-width:980px;margin:18px auto;padding:12px}
+  header.appHeader{background:linear-gradient(90deg,var(--primary),var(--primary-600));color:#fff;padding:18px;border-radius:18px;text-align:center;box-shadow:0 10px 30px rgba(43,80,105,0.12)}
+  header.appHeader h1{margin:0;font-size:18px}
+  .card{background:var(--glass);backdrop-filter: blur(6px);border-radius:26px;padding:18px;margin-top:14px;box-shadow:0 14px 40px rgba(16,32,39,0.06);border:1px solid rgba(43,80,105,0.06)}
+  .hidden{display:none}
+  .bigBtn{padding:18px;border-radius:18px;background:#fff;border:1px solid rgba(43,80,105,0.06);cursor:pointer;font-weight:800;color:var(--primary);font-size:16px}
+  input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid #e3eef4;margin-top:8px;background:#fff}
+  .panel{background:#fff;padding:12px;border-radius:12px;border:1px solid #eef4f7}
+  .qcard{background:linear-gradient(180deg,#fff,#fbfeff);padding:24px;border-radius:18px;border:1px solid rgba(16,32,39,0.04)}
+  .qtext{font-size:22px;font-weight:700;text-align:left}
+  .center{display:flex;gap:12px;align-items:center}
+  .timerCanvas{width:72px;height:72px}
+  .segmented{display:flex;gap:8px;margin-bottom:12px}
+  .segmented button{padding:8px 12px;border-radius:999px;border:1px solid rgba(43,80,105,0.08);background:transparent;color:var(--primary);cursor:pointer;font-weight:700}
+  .segmented button.active{background:linear-gradient(90deg,var(--primary),var(--primary-600));color:#fff}
+  .listBox{max-height:260px;overflow:auto;padding:8px;border-radius:8px;border:1px solid #eef4f7;background:#fcfeff}
+  .btnPrimary{padding:10px 12px;border-radius:10px;background:var(--primary);color:#fff;border:none;cursor:pointer;font-weight:800}
+  .btnGhost{padding:8px 10px;border-radius:10px;border:1px solid rgba(16,32,39,0.06);background:transparent;color:var(--primary);cursor:pointer}
+  table{width:100%;border-collapse:collapse}
+  th,td{border:1px solid #e6eef3;padding:8px;text-align:left}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="appHeader"><h1>TUGUEGARAO CITY SCIENCE HIGH SCHOOL</h1><p>GRADE 11 STEM</p></header>
+    <div class="card" id="mainCard">
+      <!-- Home -->
+      <div id="homeView">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><div style="font-weight:800;font-size:18px">Welcome</div><div style="color:#6b7980">Choose role</div></div>
+          <div style="color:#6b7980">LocalStorage SPA</div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:16px">
+          <button class="bigBtn" id="toStudent">Student</button>
+          <button class="bigBtn" id="toTeacher">Teacher</button>
+        </div>
+      </div>
+
+      <!-- Student Pages -->
+      <div id="studentPages" class="hidden">
+        <div id="studentNav" class="center" style="justify-content:space-between">
+          <div><strong>Student Portal</strong></div>
+          <div><button class="btnGhost" id="sHome">Home</button></div>
+        </div>
+        <!-- reg/login -->
+        <div id="sRegLogin">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+            <div class="panel">
+              <div style="font-weight:800">Register</div>
+              <label>Full name</label><input id="reg_name">
+              <label>Section</label><input id="reg_section">
+              <label>Username</label><input id="reg_user">
+              <label>Password</label><input id="reg_pass" type="password">
+              <div style="display:flex;gap:8px;margin-top:10px"><button class="btnPrimary" id="regDo">Register</button><button class="btnGhost" id="regClear">Clear</button></div>
+              <div id="regMsg" style="margin-top:8px;color:#6b7980"></div>
+            </div>
+            <div class="panel">
+              <div style="font-weight:800">Login</div>
+              <label>Username</label><input id="login_user">
+              <label>Password</label><input id="login_pass" type="password">
+              <div style="display:flex;gap:8px;margin-top:10px"><button class="btnPrimary" id="loginDo">Login</button><button class="btnGhost" id="loginClear">Clear</button></div>
+              <div id="loginMsg" style="margin-top:8px;color:#6b7980"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exam -->
+        <div id="examView" class="hidden" style="margin-top:16px">
+          <div class="qcard">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div style="font-weight:800;color:var(--primary)">EXAM</div>
+              <div style="display:flex;gap:12px;align-items:center">
+                <div id="phaseLabel" style="color:#6b7980">Get ready</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:16px;align-items:center;margin-top:12px">
+              <canvas id="timerCanvas" class="timerCanvas"></canvas>
+              <div style="flex:1">
+                <div id="qText" class="qtext">Question will appear here</div>
+                <div style="margin-top:12px">
+                  <input id="ansInput" placeholder="Answer will be enabled after ready phase" disabled>
+                </div>
+                <div id="feedback" style="margin-top:12px;font-weight:800"></div>
+                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="btnGhost" id="prevQ">Prev</button><button class="btnPrimary" id="submitAns">Submit</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result -->
+        <div id="resultView" class="hidden" style="margin-top:12px">
+          <div class="panel">
+            <div style="font-weight:800">Result</div>
+            <div id="resultSummary" style="margin-top:8px"></div>
+            <div style="display:flex;gap:8px;margin-top:10px"><button class="btnPrimary" id="printBtn">Print</button><button class="btnGhost" id="saveBtn">Save</button><button class="btnGhost" id="backToLogin">Back</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Teacher Pages -->
+      <div id="teacherPages" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><strong>Teacher Portal</strong></div>
+          <div><button class="btnGhost" id="tHome">Home</button></div>
+        </div>
+
+        <div id="tLogin" style="margin-top:12px">
+          <div class="panel" style="max-width:520px">
+            <div style="font-weight:800">Teacher Login</div>
+            <label>Username</label><input id="t_user">
+            <label>Password</label><input id="t_pass" type="password">
+            <div style="display:flex;gap:8px;margin-top:10px"><button class="btnPrimary" id="tLoginBtn">Login</button><button class="btnGhost" id="tClear">Clear</button></div>
+            <div id="tMsg" style="margin-top:8px;color:#6b7980"></div>
+          </div>
+        </div>
+
+        <div id="tDashboard" class="hidden" style="margin-top:12px">
+          <div class="segmented">
+            <button data-tab="questions" class="active">Questions</button>
+            <button data-tab="students">Students</button>
+            <button data-tab="results">Results</button>
+          </div>
+          <div id="tContent">
+            <div id="tab-questions">
+              <div style="display:flex;gap:12px">
+                <div style="flex:1">
+                  <div class="panel">
+                    <div style="font-weight:800">Add Question</div>
+                    <label>Question</label><input id="add_q">
+                    <label>Answer (variants separated by | )</label><input id="add_a">
+                    <div style="display:flex;gap:8px;margin-top:8px"><button class="btnPrimary" id="addQBtn">Add</button><button class="btnGhost" id="clearQBtn">Clear</button></div>
+                  </div>
+                </div>
+                <div style="width:320px">
+                  <div class="panel">
+                    <div style="font-weight:800">Export</div>
+                    <div style="display:flex;gap:8px;margin-top:8px"><button class="btnPrimary" id="expQ">Export</button></div>
+                    <div style="margin-top:12px" class="mutedSmall">No seed questions (empty DB)</div>
+                  </div>
+                </div>
+              </div>
+              <div style="margin-top:12px" class="panel">
+                <div style="font-weight:800">Question List</div>
+                <div id="qList" class="listBox" style="margin-top:8px"></div>
+              </div>
+            </div>
+
+            <div id="tab-students" class="hidden">
+              <div class="panel">
+                <div style="font-weight:800">Students</div>
+                <div id="sList" class="listBox" style="margin-top:8px"></div>
+              </div>
+            </div>
+
+            <div id="tab-results" class="hidden">
+              <div class="panel">
+                <div style="font-weight:800">Results</div>
+                <div id="rList" class="listBox" style="margin-top:8px"></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="btnGhost" id="tLogout">Logout</button><button class="btnGhost" id="clearData">Clear All</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// Common LS keys and helpers
+const KQ='spa_q', KS='spa_s', KR='spa_r', KT='spa_t';
+if(!localStorage.getItem(KT)) localStorage.setItem(KT, JSON.stringify({username:'teacher',password:'tchs123'}));
+function ls(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function setLS(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function sanitize(s){return (s||'').toString().trim()}
+function normalize(s){return sanitize(s).toLowerCase().replace(/[^a-z0-9]/g,'')}
+function downloadCSV(name, rows){ const csv = rows.map(r=>r.join(',')).join('\\n'); const blob=new Blob([csv],{type:'text/csv'}); const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=name; a.click(); URL.revokeObjectURL(u)}
+
+// View nav
+document.getElementById('toStudent').onclick = ()=>{ document.getElementById('homeView').classList.add('hidden'); document.getElementById('studentPages').classList.remove('hidden'); }
+document.getElementById('toTeacher').onclick = ()=>{ document.getElementById('homeView').classList.add('hidden'); document.getElementById('teacherPages').classList.remove('hidden'); }
+document.getElementById('sHome').onclick = ()=>{ document.getElementById('studentPages').classList.add('hidden'); document.getElementById('homeView').classList.remove('hidden'); }
+document.getElementById('tHome').onclick = ()=>{ document.getElementById('teacherPages').classList.add('hidden'); document.getElementById('homeView').classList.remove('hidden'); }
+
+// Student register/login
+document.getElementById('regDo').addEventListener('click', ()=>{
+  const name=document.getElementById('reg_name').value, section=document.getElementById('reg_section').value, user=document.getElementById('reg_user').value, pass=document.getElementById('reg_pass').value;
+  if(!name||!section||!user||!pass){ document.getElementById('regMsg').textContent='Fill all fields'; return; }
+  const studs = ls(KS) || []; if(studs.some(s=>s.username===user)){ document.getElementById('regMsg').textContent='Username exists'; return; }
+  studs.push({id:uid(),name,section,username:user,password:pass}); setLS(KS,studs); document.getElementById('regMsg').textContent='Registered. Please login.'; document.getElementById('reg_name').value=''; document.getElementById('reg_section').value=''; document.getElementById('reg_user').value=''; document.getElementById('reg_pass').value='';
+});
+document.getElementById('regClear').addEventListener('click', ()=>{ document.getElementById('reg_name').value=''; document.getElementById('reg_section').value=''; document.getElementById('reg_user').value=''; document.getElementById('reg_pass').value=''; document.getElementById('regMsg').textContent=''; });
+
+let currentStudent=null;
+document.getElementById('loginDo').addEventListener('click', ()=>{
+  const user=document.getElementById('login_user').value, pass=document.getElementById('login_pass').value;
+  const studs = ls(KS) || []; const found = studs.find(s=>s.username===user && s.password===pass);
+  if(!found){ document.getElementById('loginMsg').textContent='Invalid credentials'; return; }
+  currentStudent = found; document.getElementById('loginMsg').textContent=''; startExam();
+});
+
+// Teacher login
+document.getElementById('tLoginBtn').addEventListener('click', ()=>{
+  const u=document.getElementById('t_user').value, p=document.getElementById('t_pass').value; const t=ls(KT);
+  if(u===t.username && p===t.password){ document.getElementById('tLogin').classList.add('hidden'); document.getElementById('tDashboard').classList.remove('hidden'); renderTabs(); renderQList(); renderStudents(); renderResults(); }
+  else document.getElementById('tMsg').textContent='Invalid credentials';
+});
+document.getElementById('tLogout').addEventListener('click', ()=>{ document.getElementById('tDashboard').classList.add('hidden'); document.getElementById('tLogin').classList.remove('hidden'); });
+document.getElementById('clearData').addEventListener('click', ()=>{ if(confirm('Clear ALL data?')){ localStorage.removeItem(KQ); localStorage.removeItem(KS); localStorage.removeItem(KR); renderQList(); renderStudents(); renderResults(); alert('Cleared'); }});
+
+// Segmented tab handling
+document.querySelectorAll('.segmented button').forEach(btn=>btn.addEventListener('click',(e)=>{ document.querySelectorAll('.segmented button').forEach(b=>b.classList.remove('active')); e.target.classList.add('active'); const tab=e.target.dataset.tab; document.getElementById('tab-questions').classList.add('hidden'); document.getElementById('tab-students').classList.add('hidden'); document.getElementById('tab-results').classList.add('hidden'); document.getElementById('tab-'+tab).classList.remove('hidden'); }));
+
+// Teacher: add question
+document.getElementById('addQBtn').addEventListener('click', ()=>{
+  const q=document.getElementById('add_q').value, a=document.getElementById('add_a').value;
+  if(!q||!a){ alert('Enter question & answer'); return; }
+  const arr=ls(KQ)||[]; arr.push({id:uid(),q,a}); setLS(KQ,arr); document.getElementById('add_q').value=''; document.getElementById('add_a').value=''; renderQList();
+});
+document.getElementById('clearQBtn').addEventListener('click', ()=>{ document.getElementById('add_q').value=''; document.getElementById('add_a').value=''; });
+
+// Export questions
+document.getElementById('expQ').addEventListener('click', ()=>{
+  const qs = ls(KQ)||[]; const rows=[['id','question','answer']]; qs.forEach(q=>rows.push([q.id, q.q.replace(/,/g,''), q.a.replace(/,/g,'')])); downloadCSV('questions.csv', rows);
+});
+
+// render lists
+function renderQList(){ const container=document.getElementById('qList'); const qs = ls(KQ)||[]; if(!qs.length) container.innerHTML='<div style="color:#6b7980">No questions.</div>'; else { container.innerHTML=''; qs.forEach(q=>{ const d=document.createElement('div'); d.style.padding='8px'; d.style.borderBottom='1px solid #eef4f7'; d.innerHTML=`<div style="font-weight:700">${escapeHtml(q.q)}</div><div style="color:#6b7980">Answer: ${escapeHtml(q.a)}</div><div style="text-align:right;margin-top:6px"><button class="btnGhost" data-id="${q.id}" data-act="edit">Edit</button> <button class="btnGhost" data-id="${q.id}" data-act="del">Delete</button></div>`; container.appendChild(d); }) } }
+document.getElementById('qList').addEventListener('click',(e)=>{ const btn=e.target.closest('button'); if(!btn) return; const act=btn.dataset.act; const id=btn.dataset.id; let arr=ls(KQ)||[]; if(act==='del'){ if(confirm('Delete?')){ arr=arr.filter(x=>x.id!==id); setLS(KQ,arr); renderQList(); }} if(act==='edit'){ const q=arr.find(x=>x.id===id); if(q){ document.getElementById('add_q').value=q.q; document.getElementById('add_a').value=q.a; arr=arr.filter(x=>x.id!==id); setLS(KQ,arr); renderQList(); } } });
+
+// students list
+function renderStudents(){ const container=document.getElementById('sList'); const studs=ls(KS)||[]; if(!studs.length) container.innerHTML='<div style="color:#6b7980">No students.</div>'; else { container.innerHTML=''; studs.forEach(s=>{ const d=document.createElement('div'); d.style.padding='8px'; d.style.borderBottom='1px solid #eef4f7'; d.innerHTML=`<div><strong>${escapeHtml(s.name)}</strong><div style="color:#6b7980">${escapeHtml(s.section)} • ${escapeHtml(s.username)}</div></div><div style="text-align:right;margin-top:6px"><button class="btnGhost" data-id="${s.id}" data-act="delS">Delete</button></div>`; container.appendChild(d); }) } }
+document.getElementById('sList').addEventListener('click',(e)=>{ const btn=e.target.closest('button'); if(!btn) return; const act=btn.dataset.act; const id=btn.dataset.id; if(act==='delS'){ if(confirm('Delete student?')){ let arr=ls(KS)||[]; arr=arr.filter(x=>x.id!==id); setLS(KS,arr); renderStudents(); } } });
+
+// results list
+function renderResults(){ const container=document.getElementById('rList'); const a=ls(KR)||[]; if(!a.length) container.innerHTML='<div style="color:#6b7980">No results yet.</div>'; else { container.innerHTML=''; a.forEach((r,idx)=>{ const d=document.createElement('div'); d.style.padding='8px'; d.style.borderBottom='1px solid #eef4f7'; d.innerHTML=`<div style="display:flex;justify-content:space-between;"><div><strong>${escapeHtml(r.name||r.student)}</strong><div style="color:#6b7980">${escapeHtml(r.section)} • ${escapeHtml(r.date)}</div></div><div><button class="btnGhost" data-idx="${idx}" data-act="view">View</button></div></div>`; container.appendChild(d); }) } }
+document.getElementById('rList').addEventListener('click',(e)=>{ const btn=e.target.closest('button'); if(!btn) return; const idx=parseInt(btn.dataset.idx); const act=btn.dataset.act; if(act==='view'){ const a=ls(KR)||[]; const att=a[idx]; if(att){ const w=window.open('','_blank'); w.document.write(buildAttemptHTML(att)); w.document.close(); } } });
+
+// build attempt html
+function buildAttemptHTML(att){ let html='<!doctype html><html><head><meta charset="utf-8"><title>Attempt</title><style>body{font-family:Inter,Arial;padding:18px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:8px;text-align:left}th{background:#f4f8fb}</style></head><body>'; html+=`<h2>TUGUEGARAO CITY SCIENCE HIGH SCHOOL</h2><h3>GRADE 11 STEM</h3><p><strong>Name:</strong> ${escapeHtml(att.name||att.student)} &nbsp;&nbsp; <strong>Date:</strong> ${escapeHtml(att.date)}</p>`; html+=`<p><strong>Score:</strong> ${att.score} / ${att.total} (${((att.score/att.total)*100).toFixed(1)}%)</p>`; html+='<table><thead><tr><th>#</th><th>Question</th><th>Your Answer</th><th>Correct</th></tr></thead><tbody>'; (att.detail.Subject||[]).forEach((r,i)=>{ html+=`<tr><td>${i+1}</td><td>${escapeHtml(r.q)}</td><td>${escapeHtml(r.user)}</td><td>${escapeHtml(r.correct)}</td></tr>` }); html+='</tbody></table></body></html>'; return html; }
+
+// Exam runtime with smooth canvas timer ring
+const canvas = document.getElementById('timerCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width=144; canvas.height=144; // high res for smoothness
+let animReq=null;
+function drawRing(percent, colorStart='#2b5069', colorEnd='#244656'){
+  const cx=72, cy=72, r=34;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  // background ring
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.strokeStyle='#eef4f7'; ctx.lineWidth=10; ctx.stroke();
+  // gradient ring
+  const start = -Math.PI/2; const end = start + (Math.PI*2)*percent;
+  const grad = ctx.createLinearGradient(0,0,144,144); grad.addColorStop(0,colorStart); grad.addColorStop(1,colorEnd);
+  ctx.beginPath(); ctx.strokeStyle = grad; ctx.lineWidth=10; ctx.lineCap='round'; ctx.arc(cx,cy,r,start,end); ctx.stroke();
+}
+
+// timer state
+let readySeconds = 10;
+let answerSeconds = 15;
+let phase = 'ready'; // ready -> answer -> feedback
+let readyProgress = 0;
+let answerProgress = 0;
+let currentQuestions = [];
+let currentIndex=0;
+let responses=[];
+let currentAttempt=null;
+
+// start exam
+function startExam(){
+  // prepare questions
+  const qs = ls(KQ)||[];
+  if(!qs.length){ alert('No questions yet. Teacher must add questions.'); return; }
+  currentQuestions = qs.slice();
+  // shuffle
+  for(let i=currentQuestions.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [currentQuestions[i],currentQuestions[j]]=[currentQuestions[j],currentQuestions[i]]; }
+  currentIndex=0; responses = new Array(currentQuestions.length);
+  document.getElementById('sRegLogin').classList.add('hidden');
+  document.getElementById('examView').classList.remove('hidden');
+  showQuestion();
+}
+
+// show q
+function showQuestion(){
+  phase='ready'; readyProgress=readySeconds; answerProgress=answerSeconds;
+  renderRing(1); // full ring for ready
+  document.getElementById('ansInput').disabled=true; document.getElementById('ansInput').value='';
+  document.getElementById('feedback').textContent='';
+  const q = currentQuestions[currentIndex];
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('phaseLabel').textContent='Get ready';
+  // start ready countdown
+  let r = readySeconds;
+  const rv = setInterval(()=>{
+    r--; readyProgress = r/readySeconds;
+    renderRing(readyProgress);
+    if(r<=0){ clearInterval(rv); phase='answer'; document.getElementById('phaseLabel').textContent='Answer'; document.getElementById('ansInput').disabled=false; document.getElementById('ansInput').focus(); startAnswerCountdown(); }
+  },1000);
+}
+
+function startAnswerCountdown(){
+  let t = answerSeconds;
+  renderRing(1);
+  const av = setInterval(()=>{
+    t--; answerProgress = t/answerSeconds;
+    renderRing(answerProgress);
+    document.getElementById('phaseLabel').textContent = 'Answer — ' + t + 's';
+    if(t<=0){ clearInterval(av); submitAnswer(true); }
+  },1000);
+}
+
+function renderRing(pct){
+  // pct is between 0..1 for remaining time; draw inverse (fill)
+  drawRing(pct);
+}
+
+document.getElementById('submitAns').addEventListener('click', ()=> submitAnswer(false));
+document.getElementById('prevQ').addEventListener('click', ()=> { if(currentIndex>0){ currentIndex--; showQuestion(); }});
+document.getElementById('ansInput').addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ e.preventDefault(); submitAnswer(false); }});
+
+function submitAnswer(isTimeout){
+  // evaluate
+  const q = currentQuestions[currentIndex];
+  let user = sanitize(document.getElementById('ansInput').value || '');
+  if(isTimeout) user = user || '';
+  const norm = normalize(user);
+  const variants = (q.a||'').toLowerCase().split('|').map(s=>s.trim()).map(s=>s.replace(/[^a-z0-9]/g,''));
+  let ok = false;
+  for(const v of variants){ if(v===norm){ ok=true; break; } }
+  responses[currentIndex] = {q:q.q, user, correct:q.a, ok};
+  document.getElementById('feedback').innerHTML = ok? '<span style="color:#1a8f5a">Correct</span>' : `<span style="color:#d64545">Wrong</span> — Correct: <strong>${q.a}</strong>`;
+  // next
+  setTimeout(()=>{ if(currentIndex < currentQuestions.length-1){ currentIndex++; showQuestion(); } else { finishExam(); } },800);
+}
+
+function finishExam(){
+  document.getElementById('examView').classList.add('hidden');
+  document.getElementById('resultView').classList.remove('hidden');
+  const rows = responses.filter(Boolean);
+  const score = rows.filter(r=>r.ok).length; const total = rows.length;
+  let html = `<div><strong>${currentStudent.name}</strong> • ${currentStudent.section}</div><div style="margin-top:8px;font-weight:800">${score} / ${total} (${((score/total)*100).toFixed(1)}%)</div>`;
+  html += '<div style="margin-top:12px"><table><thead><tr><th>#</th><th>Question</th><th>Your Answer</th><th>Correct</th></tr></thead><tbody>';
+  rows.forEach((r,i)=> html += `<tr><td>${i+1}</td><td>${r.q}</td><td>${r.user}</td><td>${r.correct}</td></tr>`);
+  html += '</tbody></table></div>';
+  document.getElementById('resultSummary').innerHTML = html;
+  // prepare attempt object
+  currentAttempt = { student: currentStudent.username, name: currentStudent.name, section: currentStudent.section, date: new Date().toLocaleString(), score, total, detail:{Subject:rows} };
+}
+
+document.getElementById('printBtn').addEventListener('click', ()=> window.print());
+document.getElementById('saveBtn').addEventListener('click', ()=>{
+  if(!currentAttempt) return alert('No attempt to save.');
+  const arr = ls(KR)||[]; arr.unshift(currentAttempt); setLS(KR,arr); alert('Saved.'); renderResults(); renderStudents();
+});
+document.getElementById('backToLogin').addEventListener('click', ()=>{ document.getElementById('resultView').classList.add('hidden'); document.getElementById('sRegLogin').classList.remove('hidden'); });
+
+// helper escape
+function escapeHtml(s){ if(s==null) return ''; return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c])); }
+
+</script>
+</body>
+</html>
